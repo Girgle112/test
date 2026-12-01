@@ -1,117 +1,15 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ebola Forecast Model</title>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bouncing image</title>
     <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-    <header class="topbar">
-        <div class="brand">
-            <h1 id="cityTitle">Welcome</h1>
-            <p id="brandSubtitle">Ebola outbreak forecast</p>
-            <p class="city-notice" id="cityNotice" aria-live="polite" hidden></p>
-        </div>
-        <label class="import-label">
-            <span>Import CMR7 model</span>
-            <input id="modelFile" type="file" accept=".cmr7">
-        </label>
-    </header>
-
-    <main class="workspace">
-        <aside class="controls">
-            <h2>Forecast settings</h2>
-
-            <div class="control-group">
-                <label class="control-label" for="population">
-                    Population
-                    <output id="populationOutput">515</output>
-                </label>
-                <input id="population" type="number" min="1" step="1" value="515" aria-label="Population">
-                <small class="field-note">Approximate city population when using a city scenario.</small>
-            </div>
-
-            <div class="control-group">
-                <label class="control-label" for="days">
-                    Forecast period
-                    <output id="daysOutput">60 days</output>
-                </label>
-                <input id="days" type="range" min="7" max="1000" step="1" value="60">
-            </div>
-
-            <div class="control-group">
-                <label class="control-label">Model parameters</label>
-                <div class="number-row">
-                    <label>Exposed
-                        <input id="exposed" type="number" min="0" value="10">
-                    </label>
-                    <label>Infected
-                        <input id="infected" type="number" min="0" value="5">
-                    </label>
-                </div>
-                <div class="model-rates">
-                    <div><span>Transmission rate</span><strong id="transmissionOutput">0.90 / day</strong></div>
-                    <div><span>Case fatality</span><strong id="fatalityOutput">50%</strong></div>
-                    <div><span>Recovery</span><strong id="recoveryOutput">50%</strong></div>
-                </div>
-                <button class="random-city-button" id="randomCity" type="button" onclick="pickRandomCity()">Pick a random city</button>
-                <small class="field-note">City rates are illustrative scenarios, not measured local Ebola outcomes. <a href="https://www.who.int/news-room/fact-sheets/detail/ebola-disease" target="_blank" rel="noreferrer">WHO reports 25–90% case fatality across past outbreaks</a>; this model uses that broad range as context.</small>
-            </div>
-
-            <div class="model-status" id="modelStatus">
-                Original model parameters loaded. Forecasts are model scenarios, not real-world predictions.
-            </div>
-        </aside>
-
-        <section class="chart-panel">
-            <div class="chart-header">
-                <div>
-                    <h2>Epidemic projection</h2>
-                    <p id="zoomHint">Drag horizontally inside the graph to zoom into a time range.</p>
-                </div>
-                <div class="chart-actions">
-                    <div class="legend">
-                        <span><i style="background: #2e86ab"></i>Susceptible</span>
-                        <span><i style="background: #ec7a3c"></i>Exposed</span>
-                        <span><i style="background: #c94c4c"></i>Infected</span>
-                        <span><i style="background: #63a86f"></i>Recovered</span>
-                        <span><i style="background: #735a9e"></i>Deaths</span>
-                    </div>
-                    <div class="chart-tools">
-                        <label for="yScale">Y scale
-                            <select id="yScale">
-                                <option value="log" selected>Logarithmic</option>
-                                <option value="linear">Linear</option>
-                            </select>
-                        </label>
-                        <button id="resetZoom" type="button" disabled>Reset zoom</button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="chart-wrap" id="chartWrap">
-                <svg id="chart" role="img" aria-label="Ebola forecast line chart"></svg>
-                <div class="tooltip" id="tooltip"></div>
-            </div>
-
-            <div class="stats">
-                <div class="stat">
-                    <small>Peak infected</small>
-                    <strong id="peakStat">-</strong>
-                </div>
-                <div class="stat">
-                    <small>Projected deaths</small>
-                    <strong id="deathStat">-</strong>
-                </div>
-                <div class="stat">
-                    <small>Recovered</small>
-                    <strong id="recoveredStat">-</strong>
-                </div>
-            </div>
-        </section>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main aria-label="Animated bouncing image">
+      <img id="bouncer" src="assets/gchgchgc.png" alt="Illustration of a person in a hooded jacket">
     </main>
-
-    <script src="app.js"></script>
-</body>
+  </body>
 </html>
