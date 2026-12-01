@@ -1,15 +1,13 @@
 const image = document.querySelector("#bouncer");
-const colors = ["#87c9e8", "#d5a5e5", "#efa979", "#82d2ad", "#ee9eaa"];
+const colors = ["#ff0000", "#ff7f00", "#ffff00", "#00ff00", "#0000ff", "#4b0082", "#8b00ff"];
 let colorIndex = 0;
 
 function cycleBackground() {
-  let nextIndex = Math.floor(Math.random() * (colors.length - 1));
-  if (nextIndex >= colorIndex) nextIndex += 1;
-  colorIndex = nextIndex;
+  colorIndex = (colorIndex + 1) % colors.length;
   document.body.style.backgroundColor = colors[colorIndex];
 }
 
-setInterval(cycleBackground, 2600);
+setInterval(cycleBackground, 50);
 
 function startBouncing() {
   let x = window.innerWidth / 2;
