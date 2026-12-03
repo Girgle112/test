@@ -3,11 +3,13 @@ const colors = ["#ff0000", "#ff7f00", "#ffff00", "#00ff00", "#0000ff", "#4b0082"
 let colorIndex = 0;
 
 function cycleBackground() {
-  colorIndex = (colorIndex + 1) % colors.length;
+  let nextIndex = Math.floor(Math.random() * (colors.length - 1));
+  if (nextIndex >= colorIndex) nextIndex += 1;
+  colorIndex = nextIndex;
   document.body.style.backgroundColor = colors[colorIndex];
 }
 
-setInterval(cycleBackground, 1000);
+setInterval(cycleBackground, 20);
 
 function startBouncing() {
   let x = window.innerWidth / 2;
@@ -153,3 +155,32 @@ if (spriteSource.complete && spriteSource.naturalWidth > 0) {
 } else {
   spriteSource.addEventListener("load", startSprites, { once: true });
 }
+
+const pigAudio = document.querySelector("#pig-audio");
+const pigToggle = document.querySelector("#pig-toggle");
+pigAudio.volume = 0.3;
+
+function resetPigButton() {
+  pigToggle.textContent = "Play pig sounds";
+  pigToggle.setAttribute("aria-pressed", "false");
+}
+
+pigToggle.addEventListener("click", async () => {
+  if (!pigAudio.paused) {
+    pigAudio.pause();
+    pigAudio.currentTime = 0;
+    resetPigButton();
+    return;
+  }
+
+  try {
+    await pigAudio.play();
+    pigToggle.textContent = "Stop pig sounds";
+    pigToggle.setAttribute("aria-pressed", "true");
+  } catch (error) {
+    pigToggle.textContent = "Couldn't play pig sounds";
+    console.error("Could not play pig sounds:", error);
+  }
+});
+
+pigAudio.addEventListener("ended", resetPigButton);
