@@ -158,29 +158,66 @@ if (spriteSource.complete && spriteSource.naturalWidth > 0) {
 
 const pigAudio = document.querySelector("#pig-audio");
 const pigToggle = document.querySelector("#pig-toggle");
-pigAudio.volume = 0.3;
+const welcomePanel = document.querySelector(".welcome");
+const activePigTracks = new Set();
+const pigStartTimers = [];
+let pigBurstStarted = false;
 
-function resetPigButton() {
-  pigToggle.textContent = "Play pig sounds";
-  pigToggle.setAttribute("aria-pressed", "false");
+async function playPigTrack(track) {
+  // Ten tracks at this level cap the combined mix at the previous single-track volume.
+  track.volume = 1;
+  activePigTracks.add(track);
+  track.addEventListener("ended", () => activePigTracks.delete(track), { once: true });
+  track.addEventListener("error", () => {
+    activePigTracks.delete(track);
+    console.error("Pig audio track failed to load:", track.error);
+  }, { once: true });
+  try {
+    await track.play();
+    return true;
+  } catch (error) {
+    activePigTracks.delete(track);
+    console.error("Could not play pig sounds:", error);
+    return false;
+  }
 }
 
 pigToggle.addEventListener("click", async () => {
-  if (!pigAudio.paused) {
-    pigAudio.pause();
-    pigAudio.currentTime = 0;
-    resetPigButton();
+  if (pigBurstStarted) return;
+  pigBurstStarted = true;
+
+  if (!(await playPigTrack(pigAudio))) {
+    pigBurstStarted = false;
+    pigToggle.textContent = "Couldn't play pig sounds";
     return;
   }
 
-  try {
-    await pigAudio.play();
-    pigToggle.textContent = "Stop pig sounds";
-    pigToggle.setAttribute("aria-pressed", "true");
-  } catch (error) {
-    pigToggle.textContent = "Couldn't play pig sounds";
-    console.error("Could not play pig sounds:", error);
+  pigToggle.setAttribute("aria-pressed", "true");
+  welcomePanel.hidden = true;
+
+  let delay = 0;
+  for (let index = 1; index < 10; index += 1) {
+    delay += 300 + Math.floor(Math.random() * 501);
+    const timer = setTimeout(() => {
+      const timerIndex = pigStartTimers.indexOf(timer);
+      if (timerIndex !== -1) pigStartTimers.splice(timerIndex, 1);
+      const track = pigAudio.cloneNode();
+      track.removeAttribute("id");
+      playPigTrack(track);
+    }, delay);
+    pigStartTimers.push(timer);
   }
 });
 
-pigAudio.addEventListener("ended", resetPigButton);
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || !pigBurstStarted) return;
+
+  for (const timer of pigStartTimers) clearTimeout(timer);
+  pigStartTimers.length = 0;
+  for (const track of activePigTracks) {
+    track.pause();
+    track.currentTime = 0;
+  }
+  activePigTracks.clear();
+  pigBurstStarted = false;
+});
