@@ -7,7 +7,7 @@ function cycleBackground() {
   document.body.style.backgroundColor = colors[colorIndex];
 }
 
-setInterval(cycleBackground, 50);
+setInterval(cycleBackground, 1000);
 
 function startBouncing() {
   let x = window.innerWidth / 2;
@@ -51,8 +51,105 @@ function startBouncing() {
   requestAnimationFrame(animate);
 }
 
-if (image.complete) {
+const playfield = document.querySelector("main");
+const spriteSource = document.querySelector("#sprinter");
+const sprites = [];
+const maxSprites = 24;
+let previousSpriteFrame;
+
+function addSprite(element, x, y) {
+  const direction = Math.random() * Math.PI * 2;
+  const speed = 520 + Math.random() * 300;
+  const sprite = {
+    element,
+    x,
+    y,
+    velocityX: Math.cos(direction) * speed,
+    velocityY: Math.sin(direction) * speed,
+  };
+
+  element.style.left = `${x}px`;
+  element.style.top = `${y}px`;
+  element.addEventListener("click", () => spawnClone(sprite));
+  element.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      spawnClone(sprite);
+    }
+  });
+  sprites.push(sprite);
+}
+
+function spawnClone(source) {
+  const x = source.x;
+  const y = source.y;
+
+  if (sprites.length >= maxSprites) {
+    const oldestClone = sprites.splice(1, 1)[0];
+    oldestClone.element.remove();
+  }
+
+  const clone = source.element.cloneNode(true);
+  clone.removeAttribute("id");
+  playfield.appendChild(clone);
+  addSprite(clone, x, y);
+}
+
+function animateSprites(time) {
+  const elapsed = previousSpriteFrame === undefined
+    ? 0
+    : Math.min((time - previousSpriteFrame) / 1000, 0.05);
+  previousSpriteFrame = time;
+
+  for (const sprite of sprites) {
+    const halfWidth = sprite.element.offsetWidth * 1.08 / 2;
+    const halfHeight = sprite.element.offsetHeight * 1.08 / 2;
+    const maxX = Math.max(halfWidth, playfield.clientWidth - halfWidth);
+    const maxY = Math.max(halfHeight, playfield.clientHeight - halfHeight);
+
+    sprite.x += sprite.velocityX * elapsed;
+    sprite.y += sprite.velocityY * elapsed;
+
+    if (sprite.x < halfWidth) {
+      sprite.x = halfWidth;
+      sprite.velocityX = Math.abs(sprite.velocityX);
+    } else if (sprite.x > maxX) {
+      sprite.x = maxX;
+      sprite.velocityX = -Math.abs(sprite.velocityX);
+    }
+
+    if (sprite.y < halfHeight) {
+      sprite.y = halfHeight;
+      sprite.velocityY = Math.abs(sprite.velocityY);
+    } else if (sprite.y > maxY) {
+      sprite.y = maxY;
+      sprite.velocityY = -Math.abs(sprite.velocityY);
+    }
+
+    sprite.element.style.left = `${sprite.x}px`;
+    sprite.element.style.top = `${sprite.y}px`;
+  }
+
+  requestAnimationFrame(animateSprites);
+}
+
+if (image.complete && image.naturalWidth > 0) {
   startBouncing();
 } else {
   image.addEventListener("load", startBouncing, { once: true });
+}
+
+function startSprites() {
+  addSprite(
+    spriteSource,
+    playfield.clientWidth * 0.75,
+    playfield.clientHeight * 0.25,
+  );
+  requestAnimationFrame(animateSprites);
+}
+
+if (spriteSource.complete && spriteSource.naturalWidth > 0) {
+  startSprites();
+} else {
+  spriteSource.addEventListener("load", startSprites, { once: true });
 }

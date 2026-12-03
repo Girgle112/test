@@ -32,3 +32,33 @@ main {
   user-select: none;
   -webkit-user-drag: none;
 }
+
+.sprite {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: min(190px, 30vmin);
+  height: auto;
+  transform: translate(-50%, -50%);
+  will-change: left, top, transform;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-drag: none;
+  animation: pulse 700ms ease-in-out infinite alternate;
+}
+
+.sprite:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+
+@keyframes pulse {
+  from {
+    scale: 0.92;
+  }
+
+  to {
+    scale: 1.08;
+  }
+}
