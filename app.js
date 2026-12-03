@@ -1,6 +1,43 @@
 const image = document.querySelector("#bouncer");
 const colors = ["#ff0000", "#ff7f00", "#ffff00", "#00ff00", "#0000ff", "#4b0082", "#8b00ff"];
 let colorIndex = 0;
+const edgeSounds = {
+  bouncer: {
+    audio: new Audio("assets/pig-realsound.mp3"),
+    lastPlayedAt: -Infinity,
+    label: "non-cloning piglet edge sound",
+  },
+  sprite: {
+    audio: new Audio("assets/pig-squealing.mp3"),
+    lastPlayedAt: -Infinity,
+    label: "cloneable pig edge sound",
+  },
+};
+let edgeSoundsEnabled = false;
+
+for (const sound of Object.values(edgeSounds)) {
+  sound.audio.volume = 1;
+  sound.audio.preload = "auto";
+}
+
+function playEdgeSound(sound) {
+  const now = performance.now();
+  if (!edgeSoundsEnabled || now - sound.lastPlayedAt < 10) return;
+
+  sound.lastPlayedAt = now;
+  sound.audio.pause();
+  sound.audio.currentTime = 0;
+  sound.audio.play().catch((error) => {
+    console.error(`Could not play ${sound.label}:`, error);
+  });
+}
+
+function enableEdgeSounds() {
+  edgeSoundsEnabled = true;
+}
+
+document.addEventListener("pointerdown", enableEdgeSounds, { once: true });
+document.addEventListener("keydown", enableEdgeSounds, { once: true });
 
 function cycleBackground() {
   let nextIndex = Math.floor(Math.random() * (colors.length - 1));
@@ -35,14 +72,18 @@ function startBouncing() {
     x += velocityX * elapsed;
     y += velocityY * elapsed;
 
+    let bounced = false;
     if (x < extentX || x > maxX) {
       x = Math.min(Math.max(x, extentX), maxX);
       velocityX *= -1;
+      bounced = true;
     }
     if (y < extentY || y > maxY) {
       y = Math.min(Math.max(y, extentY), maxY);
       velocityY *= -1;
+      bounced = true;
     }
+    if (bounced) playEdgeSound(edgeSounds.bouncer);
 
     image.style.left = `${x}px`;
     image.style.top = `${y}px`;
@@ -112,22 +153,28 @@ function animateSprites(time) {
     sprite.x += sprite.velocityX * elapsed;
     sprite.y += sprite.velocityY * elapsed;
 
+    let bounced = false;
     if (sprite.x < halfWidth) {
       sprite.x = halfWidth;
       sprite.velocityX = Math.abs(sprite.velocityX);
+      bounced = true;
     } else if (sprite.x > maxX) {
       sprite.x = maxX;
       sprite.velocityX = -Math.abs(sprite.velocityX);
+      bounced = true;
     }
 
     if (sprite.y < halfHeight) {
       sprite.y = halfHeight;
       sprite.velocityY = Math.abs(sprite.velocityY);
+      bounced = true;
     } else if (sprite.y > maxY) {
       sprite.y = maxY;
       sprite.velocityY = -Math.abs(sprite.velocityY);
+      bounced = true;
     }
 
+    if (bounced) playEdgeSound(edgeSounds.sprite);
     sprite.element.style.left = `${sprite.x}px`;
     sprite.element.style.top = `${sprite.y}px`;
   }
